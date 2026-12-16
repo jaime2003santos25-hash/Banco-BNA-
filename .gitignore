@@ -42,3 +42,12 @@ out/
 
 ### VS Code ###
 .vscode/
+# Frontend - React / Vite
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+
+# Logs
+*.log
+npm-debug.log*
