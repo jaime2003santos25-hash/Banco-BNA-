@@ -1,175 +1,102 @@
-﻿# BNA — Sistema Bancário
+# BNA — Sistema Bancário
 
-Sistema bancário desenvolvido como projeto de estudo, utilizando Java, Spring Boot, PostgreSQL e React. O projeto tem como objetivo aplicar conceitos de desenvolvimento backend, integração com banco de dados, construção de APIs REST e desenvolvimento de interfaces web.
+Sistema bancário desenvolvido como projeto de estudo, com API REST em Java e Spring Boot, banco de dados PostgreSQL e dashboard web em React. O objetivo é aplicar, num sistema com cara de produto, conceitos de arquitetura em camadas, integração com banco de dados e construção de interfaces que consomem a API.
 
 ## Visão geral
 
-O BNA possui uma API para gerenciamento de contas bancárias e realização de transferências entre contas. Também conta com uma interface web em desenvolvimento, com um dashboard para visualização dos dados bancários.
-
-## Tecnologias utilizadas
-
-### Backend
-- Java 21
-- Spring Boot 4.2.0
-- Gradle 9.9.4
-- Spring Data JPA
-- Hibernate
-- Bean Validation
-- PostgreSQL
-- Lombok
-
-### Frontend
-- React 19
-- TypeScript 7
-- Vite 8
-- Lucide React
-- Recharts
+O BNA gerencia contas bancárias e transferências entre contas pela API. A interface web, ainda em desenvolvimento, apresenta um dashboard com as contas cadastradas e os saldos.
 
 ## Funcionalidades
 
-### Backend
-- Cadastro de contas bancárias.
-- Consulta de todas as contas.
-- Consulta de conta por identificador.
-- Atualização de dados de uma conta.
-- Exclusão de contas.
-- Transferência de valores entre contas.
-- Validação de regras de negócio.
-- Controle transacional nas transferências.
-- Tratamento centralizado de exceções.
+### Back-end
 
-### Frontend
-- Dashboard financeiro.
-- Consulta das contas cadastradas pela API.
-- Exibição dos saldos individuais.
-- Cálculo do saldo total das contas.
-- Atualização dos dados apresentados.
-- Interface responsiva em desenvolvimento.
+- Cadastro, consulta, atualização e exclusão de contas bancárias
+- Transferência de valores entre contas, com controle transacional
+- Validação de regras de negócio e dos dados de entrada
+- Tratamento centralizado de exceções
+- Senha do banco fora do código, lida da variável de ambiente `DB_PASSWORD`
 
-**Observação:** o frontend ainda está em desenvolvimento. Algumas opções de navegação são apenas elementos visuais e ainda não possuem telas funcionais.
+### Front-end
 
-O projeto não implementa, neste estágio, autenticação de usuários ou histórico de movimentações.
+- Dashboard financeiro com as contas vindas da API
+- Saldos individuais e saldo total calculado
+- Interface responsiva em desenvolvimento
 
-## Estrutura do projeto
+> Neste estágio, o projeto não implementa autenticação de usuários nem histórico de movimentações, e algumas opções de navegação do dashboard são apenas elementos visuais.
+
+## Stack
+
+- **Back-end:** Java 21, Spring Boot 4.2.0, Spring Data JPA/Hibernate, Bean Validation, PostgreSQL, Lombok, Gradle
+- **Front-end:** React 19, TypeScript, Vite, Lucide React, Recharts
+
+## Estrutura
 
 ```text
-ContaBancaria/
-├── frontend/
-│   ├── src/
-│   │   ├── services/
-│   │   ├── types/
-│   │   ├── App.tsx
-│   │   ├── App.css
-│   │   └── index.css
-│   ├── package.json
-│   └── vite.config.ts
-│
+Banco-BNA-/
+├── frontend/            # dashboard React + Vite
 ├── src/
-│   ├── main/
-│   │   ├── java/br/com/escola/bancaria/
-│   │   │   ├── controller/
-│   │   │   ├── dao/
-│   │   │   ├── dto/
-│   │   │   ├── entity/
-│   │   │   ├── exception/
-│   │   │   └── service/
-│   │   └── resources/
-│   │       └── application.properties
-│   │
-│   └── test/
-│
-├── database.sql
-├── build.gradle
-├── gradlew
-└── README.md
+│   ├── main/java/br/com/escola/bancaria/
+│   │   ├── controller/  # endpoints REST
+│   │   ├── service/     # regras de negócio
+│   │   ├── dao/         # acesso a dados
+│   │   ├── dto/         # objetos de transferência
+│   │   ├── entity/      # entidades JPA
+│   │   └── exception/   # tratamento de erros
+│   └── test/            # testes
+├── database.sql         # criação do banco e da tabela de contas
+├── consulta_contas.sql  # consultas de apoio
+└── build.gradle
 ```
 
-## Pré-requisitos
+## Como rodar
 
-Antes de executar o projeto, tenha instalado:
+Pré-requisitos: JDK 21, PostgreSQL, Node.js e npm.
 
-- Java Development Kit (JDK) 21.
-- PostgreSQL.
-- Node.js e npm.
-- Git (opcional, para versionamento).
+### 1. Banco de dados
 
-## Configuração do banco de dados
+Inicie o PostgreSQL e execute o arquivo `database.sql` uma única vez. Ele cria o banco `escola_bancaria`, a tabela `contas` e registros iniciais para testes.
 
-O projeto utiliza PostgreSQL.
+A conexão padrão está em `src/main/resources/application.properties` (banco local `escola_bancaria`, porta 8080). A senha é lida da variável de ambiente `DB_PASSWORD` — defina-a com a senha do seu PostgreSQL antes de subir a API, sem publicar o valor no repositório.
 
-As configurações padrão estão em `src/main/resources/application.properties`:
-
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/escola_bancaria
-spring.datasource.username=postgres
-spring.datasource.password=${DB_PASSWORD}
-spring.jpa.hibernate.ddl-auto=validate
-server.port=8080
-```
-
-### Criando o banco
-
-1. Inicie o PostgreSQL.
-2. Abra o pgAdmin ou outro cliente PostgreSQL.
-3. Execute o arquivo `database.sql`.
-
-O script cria o banco `escola_bancaria`, a tabela `contas` e registros iniciais para testes.
-
-Execute o script de criação apenas uma vez em um banco ainda não configurado.
-
-### Configurando a senha
-
-A senha do PostgreSQL é lida por meio da variável de ambiente `DB_PASSWORD`.
-
-No PowerShell, antes de iniciar o backend:
+No PowerShell:
 
 ```powershell
-$env:DB_PASSWORD = "SUA_SENHA_DO_POSTGRES"
+$env:DB_PASSWORD="sua-senha-local"
 ```
 
-Substitua o texto de exemplo pela senha configurada no seu PostgreSQL. Não publique sua senha no GitHub.
+No Linux/macOS:
 
-## Como executar o backend
-
-Na pasta principal do projeto, configure a variável `DB_PASSWORD` e execute:
-
-```powershell
-.\gradlew bootRun
+```bash
+export DB_PASSWORD="sua-senha-local"
 ```
 
-A API ficará disponível em:
+### 2. Back-end
 
-```text
-http://localhost:8080
+Na raiz do projeto:
+
+```bash
+./gradlew bootRun
 ```
 
-## Como executar o frontend
+A API fica disponível em `http://localhost:8080`.
 
-Abra outro terminal PowerShell e entre na pasta do frontend:
+Para rodar os testes:
 
-```powershell
+```bash
+./gradlew test
+```
+
+### 3. Front-end
+
+Em outro terminal:
+
+```bash
 cd frontend
-```
-
-Instale as dependências:
-
-```powershell
 npm install
-```
-
-Inicie o servidor de desenvolvimento:
-
-```powershell
 npm run dev
 ```
 
-A interface ficará disponível em:
-
-```text
-http://localhost:5173
-```
-
-O Vite está configurado para encaminhar as requisições `/api` para o backend na porta 8080.
+A interface fica disponível em `http://localhost:5173`. O Vite encaminha as requisições `/api` para o back-end na porta 8080.
 
 ## Endpoints da API
 
@@ -182,9 +109,9 @@ Base URL: `http://localhost:8080/api`
 | POST | `/contas` | Cadastra uma conta |
 | PUT | `/contas/{id}` | Atualiza uma conta |
 | DELETE | `/contas/{id}` | Exclui uma conta |
-| POST | `/transferencias` | Realiza uma transferência |
+| POST | `/transferencias` | Realiza uma transferência entre contas |
 
-### Exemplo de cadastro de conta
+Exemplo de cadastro de conta:
 
 ```json
 {
@@ -194,42 +121,21 @@ Base URL: `http://localhost:8080/api`
 }
 ```
 
-### Exemplo de transferência
+## Autor
 
-```json
-{
-  "contaOrigem": "1001",
-  "contaDestino": "1002",
-  "valor": 100.00,
-  "simularFalha": false
-}
-```
+Projeto desenvolvido por [Jayme Santos](https://github.com/jaime2003santos25-hash).
 
-As transferências possuem validações de negócio, incluindo verificação de saldo disponível e impedimento de transferência para a mesma conta.
+## Aprendizados
 
-## Testes e build
+Arquitetura em camadas com separação entre controller, service e acesso a dados; injeção de dependência no Spring; transações em operações que mexem com saldo; configuração sensível por variável de ambiente; e documentação da API pensando em quem vai consumi-la.
 
-Para executar os testes do backend:
+## Próximos passos
 
-```powershell
-.\gradlew test
-```
+- Autenticação e autorização
+- Histórico de movimentações
+- Ampliar a cobertura de testes automatizados
+- CI no GitHub Actions
 
-Para gerar a versão de produção do frontend:
+## Licença
 
-```powershell
-cd frontend
-npm run build
-```
-
-## Próximas melhorias
-
-- Finalizar as telas de gerenciamento de contas.
-- Implementar a interface de transferências.
-- Aprimorar a experiência do dashboard.
-- Desenvolver uma demonstração das funcionalidades.
-- Criar uma aplicação Android utilizando Kotlin.
-
-## Objetivo do projeto
-
-O BNA é um projeto de aprendizado e evolução prática em desenvolvimento de software, explorando integração entre backend, frontend e banco de dados relacional.
+MIT
